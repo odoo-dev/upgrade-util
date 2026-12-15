@@ -665,6 +665,10 @@ def _force_install_module(cr, module, if_installed=None, reason="it has been exp
     if mod_state in INSTALLED_MODULE_STATES:
         return mod_state
 
+    if mod_state == "uninstallable" and get_manifest(module).get("installable"):
+        # leftover of a former module with the same name, reset like `update_list()`, which runs too late
+        cr.execute("UPDATE ir_module_module SET state = 'uninstalled' WHERE name = %s", [module])
+
     subquery = ""
     params = [module]
     if if_installed:
